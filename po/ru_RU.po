@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: TOTP\n"
 "Report-Msgid-Bugs-To: https://github.com/brunos3d/gnome-shell-extension-"
 "quick-totp\n"
-"POT-Creation-Date: 2026-12-01 01:04-0300\n"
+"POT-Creation-Date: 2026-12-01 01:08-0300\n"
 "PO-Revision-Date: 2025-12-25 09:52-0300\n"
 "Last-Translator: Daniel K. O.\n"
 "Language-Team: \n"
@@ -28,7 +28,7 @@ msgstr ""
 msgid "Failed to parse option:"
 msgstr "Не удалось разобрать параметр \"qrscan-cmd\"."
 
-#: prefs.js:111 src/shell/indicator.js:270
+#: prefs.js:111 src/shell/indicator.js:288
 msgid "Error"
 msgstr "Ошибка"
 
@@ -187,11 +187,11 @@ msgstr ""
 msgid "_Import"
 msgstr "_Импортировать"
 
-#: prefs.js:933 src/shell/indicator.js:393
+#: prefs.js:933 src/shell/indicator.js:412
 msgid "Unlock OTP secrets..."
 msgstr "Разблокировать пароли OTP..."
 
-#: prefs.js:936 src/shell/indicator.js:387
+#: prefs.js:936 src/shell/indicator.js:405
 msgid "Lock OTP secrets"
 msgstr "Заблокировать пароли OTP"
 
@@ -288,11 +288,21 @@ msgstr ""
 msgid "Options"
 msgstr "Параметры"
 
+#: prefs.js:1509
+msgid "Unlock when the menu opens"
+msgstr ""
+
 #: prefs.js:1511
+msgid ""
+"Ask for the keyring password as soon as the panel menu opens, instead of "
+"waiting for \"Unlock OTP secrets...\"."
+msgstr ""
+
+#: prefs.js:1528
 msgid "QR generator"
 msgstr "Генератор QR"
 
-#: prefs.js:1514
+#: prefs.js:1531
 msgid ""
 "This command must read text from standard input, and write an image to the "
 "standard output."
@@ -300,15 +310,15 @@ msgstr ""
 "Эта команда должна считывать текст из стандартного ввода и записывать "
 "изображение в стандартный вывод."
 
-#: prefs.js:1517 prefs.js:1531 prefs.js:1545
+#: prefs.js:1534 prefs.js:1548 prefs.js:1562
 msgid "Example:"
 msgstr ""
 
-#: prefs.js:1525
+#: prefs.js:1542
 msgid "QR reader"
 msgstr "Считыватель QR"
 
-#: prefs.js:1528
+#: prefs.js:1545
 msgid ""
 "This command must read an image from the standard input, and print the "
 "decoded URI to the standard output."
@@ -316,11 +326,11 @@ msgstr ""
 "Эта команда должна считывать изображение из стандартного ввода и выводить "
 "декодированный URI в стандартный вывод."
 
-#: prefs.js:1539
+#: prefs.js:1556
 msgid "QR scanner"
 msgstr "Сканер QR"
 
-#: prefs.js:1542
+#: prefs.js:1559
 msgid ""
 "This command must capture an image from a camera, and print the decoded URI "
 "to the standard output."
@@ -328,17 +338,17 @@ msgstr ""
 "Эта команда должна захватить изображение с камеры и вывести декодированный "
 "URI на стандартный вывод."
 
-#: prefs.js:1551
+#: prefs.js:1568
 msgid "Clipboard clear delay"
 msgstr "Задержка очистки буфера обмена"
 
-#: prefs.js:1553
+#: prefs.js:1570
 msgid "Sensitive data is cleared from the clipboard after this many seconds."
 msgstr ""
 "По истечении этого времени конфиденциальные данные удаляются из буфера "
 "обмена."
 
-#: prefs.js:1556
+#: prefs.js:1573
 msgid ""
 "When exporting sensitive data (\"otpauth://\" URIs) they will be cleared "
 "from the clipboard after this time has passed. Authentication codes are not "
@@ -348,17 +358,17 @@ msgstr ""
 "из буфера обмена по истечении этого времени. Коды аутентификации не "
 "очищаются."
 
-#: prefs.js:1580
+#: prefs.js:1597
 #, fuzzy
 msgid "Remove all secrets"
 msgstr "Обновить пароли."
 
-#: prefs.js:1582
+#: prefs.js:1599
 #, fuzzy
 msgid "Permanently delete every OTP secret from the keyring."
 msgstr "Список всех паролей OTP на связке ключей."
 
-#: prefs.js:1586
+#: prefs.js:1603
 #, fuzzy
 msgid "Remove All"
 msgstr "_Удалить"
@@ -765,62 +775,62 @@ msgstr ""
 msgid "Pick the icon from the issuer name, as for new entries."
 msgstr ""
 
-#: src/shell/indicator.js:278
+#: src/shell/indicator.js:296
 msgid "Locked"
 msgstr ""
 
-#: src/shell/indicator.js:344
+#: src/shell/indicator.js:362
 msgid "Type to search…"
 msgstr ""
 
-#: src/shell/indicator.js:400
+#: src/shell/indicator.js:420
 msgid "Settings..."
 msgstr "Настройки..."
 
-#: src/shell/indicator.js:406
+#: src/shell/indicator.js:426
 msgid "OTP Secrets"
 msgstr "OTP пароли"
 
-#: src/shell/indicator.js:444 src/shell/indicator.js:648
+#: src/shell/indicator.js:464 src/shell/indicator.js:699
 #, fuzzy
 msgid "No OTP secrets."
 msgstr "Заблокировать пароли OTP"
 
-#: src/shell/indicator.js:528
+#: src/shell/indicator.js:560
 #, fuzzy
 msgid "Show OTP codes"
 msgstr "Заблокировать пароли OTP"
 
-#: src/shell/indicator.js:529
+#: src/shell/indicator.js:561
 msgid "Hide OTP codes"
 msgstr ""
 
-#: src/shell/indicator.js:539
+#: src/shell/indicator.js:571
 msgid "Failed to lock OTP secrets."
 msgstr "Не удалось заблокировать OTP-пароли."
 
-#: src/shell/indicator.js:542
+#: src/shell/indicator.js:574
 msgid "Error locking OTP secrets."
 msgstr "Ошибка блокировки паролей OTP."
 
-#: src/shell/indicator.js:552
+#: src/shell/indicator.js:585
 msgid "Failed to unlock OTP secrets."
 msgstr "Не удалось разблокировать OTP-пароли."
 
-#: src/shell/indicator.js:555
+#: src/shell/indicator.js:588
 msgid "Error unlocking OTP secrets."
 msgstr "Ошибка разблокировки OTP-паролей."
 
-#: src/shell/indicator.js:615
+#: src/shell/indicator.js:666
 msgid "Error retrieving OTP items."
 msgstr "Ошибка при извлечении элементов OTP."
 
-#: src/shell/indicator.js:651
+#: src/shell/indicator.js:702
 #, fuzzy
 msgid "No matching OTP secrets."
 msgstr "Ошибка блокировки паролей OTP."
 
-#: src/shell/indicator.js:752
+#: src/shell/indicator.js:803
 msgid "Error copying the OTP authentication code."
 msgstr "Ошибка при копировании кода аутентификации OTP."
 
