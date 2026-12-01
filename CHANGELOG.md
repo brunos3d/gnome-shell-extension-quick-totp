@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
 ### Added
 
 - Issuer icons (#12). Import an icon pack in the Aegis format, such as
@@ -28,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   menu: the list is cleared or filled in place. When the keyring password
   prompt closes the menu, the menu reopens with the codes once the secrets are
   unlocked, so a second click on the panel icon is no longer needed.
+- New README cover and a screenshot gallery in `docs/screenshots/` (#18).
 
 ### Fixed
 
@@ -203,7 +206,8 @@ lightweight experience of the original.
 - Import/export concepts and some test fixtures are derived from GNOME
   Authenticator (GPL-3.0-or-later); see `docs/import-export.md`.
 
-[Unreleased]: https://github.com/brunos3d/gnome-shell-extension-quick-totp/compare/v1.1.4...HEAD
+[Unreleased]: https://github.com/brunos3d/gnome-shell-extension-quick-totp/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/brunos3d/gnome-shell-extension-quick-totp/releases/tag/v1.2.0
 [1.1.4]: https://github.com/brunos3d/gnome-shell-extension-quick-totp/releases/tag/v1.1.4
 [1.1.3]: https://github.com/brunos3d/gnome-shell-extension-quick-totp/releases/tag/v1.1.3
 [1.1.2]: https://github.com/brunos3d/gnome-shell-extension-quick-totp/releases/tag/v1.1.2
