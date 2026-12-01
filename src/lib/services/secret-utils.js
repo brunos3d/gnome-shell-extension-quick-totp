@@ -26,8 +26,10 @@ Gio._promisify(Secret.Service, 'get', 'get_finish');
 Gio._promisify(Secret.Service.prototype, 'search', 'search_finish');
 Gio._promisify(Secret.Service.prototype, 'lock', 'lock_finish');
 Gio._promisify(Secret.Service.prototype, 'unlock', 'unlock_finish');
+Gio._promisify(Gio.DBusProxy, 'new', 'new_finish');
 
 const OTP_COLLECTION_DBUS_PATH = '/org/freedesktop/secrets/collection/OTP';
+const COLLECTION_DBUS_IFACE = 'org.freedesktop.Secret.Collection';
 
 /*
  * COMPATIBILITY CONTRACT — DO NOT CHANGE THIS STRING.
@@ -72,17 +74,35 @@ function makeSchema(otp) {
     throw new Error(`BUG: otp.type is ${otp.type}`);
 }
 
+/*
+ * Do not use Secret.ServiceFlags.LOAD_COLLECTIONS anywhere in this file.
+ *
+ * That flag makes libsecret create a proxy for every item of every collection
+ * in the keyring, and the whole call fails as soon as one of them cannot be
+ * loaded. gnome-keyring can list an item in a collection's "Items" property
+ * without exporting a D-Bus object for it (for example after the keyring file
+ * changes while it is locked). The result is an error like
+ * "No such secret item at path: /org/freedesktop/secrets/collection/login/56"
+ * for an item that has nothing to do with this extension. See issue #10.
+ *
+ * The OTP collection is therefore accessed through a plain Gio.DBusProxy,
+ * which reads only the collection's own properties. Secret.Service.lock() and
+ * unlock() accept any GDBusProxy, so it can be passed to them directly.
+ */
 async function findOTPCollection() {
-    const service = await Secret.Service.get(
-        Secret.ServiceFlags.LOAD_COLLECTIONS,
+    const service = await Secret.Service.get(Secret.ServiceFlags.NONE, null);
+    const paths = service.get_cached_property('Collections')?.deepUnpack();
+    if (!paths?.includes(OTP_COLLECTION_DBUS_PATH)) return [service, null];
+    const collection = await Gio.DBusProxy.new(
+        service.get_connection(),
+        Gio.DBusProxyFlags.DO_NOT_AUTO_START,
+        null,
+        service.get_name(),
+        OTP_COLLECTION_DBUS_PATH,
+        COLLECTION_DBUS_IFACE,
         null,
     );
-    const collections = service.get_collections();
-    // look for the 'OTP' at the hardcoded path
-    for (let i = 0; i < collections.length; ++i)
-        if (collections[i].get_object_path() === OTP_COLLECTION_DBUS_PATH)
-            return [service, collections[i]];
-    return [service, null];
+    return [service, collection];
 }
 
 async function ensureCollectionExists() {
@@ -104,19 +124,21 @@ export async function isOTPCollectionLocked() {
     Secret.Service.disconnect();
     const [, collection] = await findOTPCollection();
     if (!collection) return false;
-    return collection.locked;
+    return collection.get_cached_property('Locked')?.unpack() ?? false;
 }
 
 export async function lockOTPCollection() {
     const [service, collection] = await findOTPCollection();
     if (!collection) return false;
-    return (await service.lock([collection], null)) > 0;
+    const [count] = await service.lock([collection], null);
+    return count > 0;
 }
 
 export async function unlockOTPCollection() {
     const [service, collection] = await findOTPCollection();
     if (!collection) return false;
-    return (await service.unlock([collection], null)) > 0;
+    const [count] = await service.unlock([collection], null);
+    return count > 0;
 }
 
 // We create a label with a prefix, to control the display order.
@@ -217,7 +239,7 @@ function equalDictionaries(a, b) {
 
 export async function updateOTPItem(old_otp, new_otp) {
     const service = await Secret.Service.get(
-        Secret.ServiceFlags.OPEN_SESSION | Secret.ServiceFlags.LOAD_COLLECTIONS,
+        Secret.ServiceFlags.OPEN_SESSION,
         null,
     );
     const old_attr = makeAttributesFor(old_otp);
@@ -255,7 +277,7 @@ export async function updateOTPItem(old_otp, new_otp) {
 
 export async function updateOTPOrder(otp, order) {
     const service = await Secret.Service.get(
-        Secret.ServiceFlags.OPEN_SESSION | Secret.ServiceFlags.LOAD_COLLECTIONS,
+        Secret.ServiceFlags.OPEN_SESSION,
         null,
     );
     const match = makeAttributesFor(otp);
@@ -277,7 +299,7 @@ export async function updateOTPOrder(otp, order) {
 
 export async function incrementHOTP(otp) {
     const service = await Secret.Service.get(
-        Secret.ServiceFlags.OPEN_SESSION | Secret.ServiceFlags.LOAD_COLLECTIONS,
+        Secret.ServiceFlags.OPEN_SESSION,
         null,
     );
     const match = makeAttributesFor(otp);
