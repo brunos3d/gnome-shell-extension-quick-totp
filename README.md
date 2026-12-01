@@ -82,6 +82,10 @@ if you run into a problem on any version, please
   GNOME Authenticator, Google Authenticator, Raivo OTP, `otpauth://` URIs, QR
   codes, and Quick TOTP's own JSON (see
   [Import & Export](docs/import-export.md)).
+- **Issuer icons** from Aegis-format icon packs such as
+  [aegis-icons](https://aegis-icons.github.io/), matched to each account
+  automatically, with an initials avatar as fallback (see
+  [Issuer icons](docs/issuer-icons.md)).
 - **Secure by design** — secrets are stored in the GNOME Keyring and wiped from
   memory immediately after use (see [Security](#security)).
 
@@ -162,6 +166,23 @@ It's also possible to import and export single OTP secrets that conform to
 [Google's Key URI Format](https://github.com/google/google-authenticator/wiki/Key-Uri-Format),
 compatible with applications like Google Authenticator, FreeOTP, Authy, etc.
 
+## Issuer icons
+
+Quick TOTP can show the logo of each service next to its codes. Download
+`aegis-icons.zip` from the
+[aegis-icons releases](https://github.com/aegis-icons/aegis-icons/releases/latest),
+then open **Settings → Issuer Icons → Import icon pack…** and pick the file.
+Entries are matched to icons by issuer name; the others show their initials.
+Use **Choose Icon…** in an entry's menu to pick an icon by hand.
+
+![issuer icons](assets/issuer-icons.png)
+
+Nothing is bundled or downloaded by the extension. Packs live in
+`~/.local/share/quick-totp/icon-packs` and survive updates. Any pack in the
+[Aegis icon pack format](https://github.com/beemdevelopment/Aegis/blob/master/docs/iconpacks.md)
+works, including your own. See the **[Issuer icons guide](docs/issuer-icons.md)**
+for the matching rules and how to build a pack.
+
 ## Scanning QR codes
 
 It's possible to scan QR codes from a camera and from the clipboard, if you have
@@ -208,6 +229,10 @@ verify compatibility. No code was copied verbatim; the concepts were
 re-implemented for Quick TOTP's architecture. With gratitude to Authenticator's
 authors and contributors. Details and attribution are in
 [docs/import-export.md](docs/import-export.md).
+
+The issuer icon pack format comes from [Aegis Authenticator](https://getaegis.app/)
+and the [aegis-icons](https://aegis-icons.github.io/) project. Quick TOTP does
+not ship their icons; see [docs/issuer-icons.md](docs/issuer-icons.md).
 
 ## License
 

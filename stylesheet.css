@@ -103,3 +103,24 @@
     padding-top: 8px;
     padding-bottom: 8px;
 }
+
+/* --- Issuer icons ----------------------------------------------------- */
+
+/* Same 32px size as the AdwAvatar used in the preferences window. */
+.totp-issuer-icon {
+    icon-size: 32px;
+}
+
+/* Initials fallback, mirroring AdwAvatar. The gradient colors are set inline
+ * from the issuer name (see avatarColor() in src/lib/icons/icon-pack.js). */
+.totp-issuer-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background-gradient-direction: vertical;
+}
+
+.totp-issuer-avatar-label {
+    font-size: 12px;
+    font-weight: bold;
+}

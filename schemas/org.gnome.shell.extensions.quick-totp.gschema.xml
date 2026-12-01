@@ -39,5 +39,23 @@
         clipboard after this time has passed. Authentication codes are not cleared.
       </description>
     </key>
+    <key name="show-issuer-icons" type="b">
+      <default>true</default>
+      <summary>Show issuer icons next to OTP entries.</summary>
+      <description>
+        When enabled and at least one icon pack is installed, every entry shows the
+        logo of its issuer, or an avatar with its initials when no icon matches.
+        Icon packs are stored in ~/.local/share/quick-totp/icon-packs.
+      </description>
+    </key>
+    <key name="issuer-icon-overrides" type="a{ss}">
+      <default>{}</default>
+      <summary>Icons chosen manually for specific issuers.</summary>
+      <description>
+        Maps a normalized issuer name (lowercase letters and digits only) to
+        "&lt;pack uuid&gt;/&lt;icon file&gt;", or to an empty string to always show the
+        initials avatar. Issuers not listed here are matched automatically.
+      </description>
+    </key>
   </schema>
 </schemalist>
