@@ -47,7 +47,7 @@ Some issuers have names that don't match any icon (`AWS` versus the
 `Amazon Web Services` icon, for example). Open the entry's menu in the Secrets
 list and select **Choose Icon…**:
 
-![Icon picker](../assets/issuer-icons-picker.png)
+![Icon picker](screenshots/icon-picker.png)
 
 - Search and click an icon to use it.
 - **Use Initials** always shows the initials avatar for that issuer.
