@@ -83,6 +83,24 @@ function makeLeadingIcon(otp, icons) {
     });
 }
 
+// A menu action that keeps the menu open. PopupMenuBase closes the menu when
+// an item emits 'activate', so activate() runs the callback directly instead.
+// Used for lock/unlock, which update the list in place.
+const StayOpenMenuItem = GObject.registerClass(
+    class TotpStayOpenMenuItem extends PopupMenu.PopupImageMenuItem {
+        #callback;
+
+        constructor(text, icon_name, callback) {
+            super(text, icon_name);
+            this.#callback = callback;
+        }
+
+        activate(event) {
+            this.#callback(event);
+        }
+    },
+);
+
 // Small circular countdown drawn with cairo. The color is taken from the CSS
 // foreground color, and the state classes (full/high/low) mirror the LevelBar
 // offsets used in the preferences window, so both menus feel consistent.
@@ -383,17 +401,19 @@ export default class Indicator extends PanelMenu.Button {
         );
 
         // --- Actions ---
-        this.#lock_item = this.menu.addAction(
+        this.#lock_item = new StayOpenMenuItem(
             _('Lock OTP secrets'),
-            this.lockOTPSecrets.bind(this),
             'changes-prevent-symbolic',
+            this.lockOTPSecrets.bind(this),
         );
+        this.menu.addMenuItem(this.#lock_item);
 
-        this.#unlock_item = this.menu.addAction(
+        this.#unlock_item = new StayOpenMenuItem(
             _('Unlock OTP secrets...'),
-            this.unlockOTPSecrets.bind(this),
             'changes-allow-symbolic',
+            this.unlockOTPSecrets.bind(this),
         );
+        this.menu.addMenuItem(this.#unlock_item);
         this.#unlock_item.visible = !this.#lock_item.visible;
 
         this.menu.addAction(
@@ -478,31 +498,43 @@ export default class Indicator extends PanelMenu.Button {
             // Fresh start: clear any previous search text.
             this.#search_entry.set_text('');
 
-            let locked = await SecretUtils.isOTPCollectionLocked();
-            this.#lock_item.visible = !locked;
-            this.#unlock_item.visible = locked;
+            const locked = await this.syncLockState();
+            this.focusSearch();
 
-            if (locked) {
-                this.clearOTPItems();
-                this.#empty_item.visible = false;
-            } else {
-                await this.refreshOTPItems();
-            }
-
-            // Automatically focus the search field so the user can type
-            // immediately. Deferred to idle so the entry is mapped first.
-            this.cancelFocus();
-            this.#focus_source = GLib.idle_add(
-                GLib.PRIORITY_DEFAULT_IDLE,
-                () => {
-                    this.#focus_source = 0;
-                    this.#search_entry.grab_key_focus();
-                    return GLib.SOURCE_REMOVE;
-                },
-            );
+            // Optional: start unlocking right away, so the user does not need
+            // to pick "Unlock OTP secrets..." first.
+            if (locked && this.#settings?.get_boolean('unlock-on-open'))
+                this.unlockOTPSecrets();
         } catch (e) {
             logDebug(e);
         }
+    }
+
+    // Show the lock or unlock action and fill or clear the list to match the
+    // keyring. Returns whether the OTP collection is locked.
+    async syncLockState() {
+        const locked = await SecretUtils.isOTPCollectionLocked();
+        this.#lock_item.visible = !locked;
+        this.#unlock_item.visible = locked;
+
+        if (locked) {
+            this.clearOTPItems();
+            this.#empty_item.visible = false;
+        } else {
+            await this.refreshOTPItems();
+        }
+        return locked;
+    }
+
+    // Focus the search field so the user can type immediately. Deferred to
+    // idle so the entry is mapped first.
+    focusSearch() {
+        this.cancelFocus();
+        this.#focus_source = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this.#focus_source = 0;
+            this.#search_entry.grab_key_focus();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     cancelFocus() {
@@ -541,6 +573,7 @@ export default class Indicator extends PanelMenu.Button {
             logDebug(e);
             Main.notifyError(_('Error locking OTP secrets.'), _(e.message));
         }
+        await this.updateAfterLockChange();
     }
 
     async unlockOTPSecrets() {
@@ -553,6 +586,24 @@ export default class Indicator extends PanelMenu.Button {
         } catch (e) {
             logDebug(e);
             Main.notifyError(_('Error unlocking OTP secrets.'), _(e.message));
+        }
+        await this.updateAfterLockChange();
+    }
+
+    // The menu stays open on lock/unlock, so the list is updated in place.
+    // The keyring's password prompt is a modal dialog, though, and opening it
+    // closes the menu; in that case reopen the menu once the secrets are
+    // unlocked, so the codes show without a second click.
+    async updateAfterLockChange() {
+        try {
+            if (this.menu.isOpen) {
+                await this.syncLockState();
+                this.focusSearch();
+            } else if (!(await SecretUtils.isOTPCollectionLocked())) {
+                this.menu.open();
+            }
+        } catch (e) {
+            logDebug(e);
         }
     }
 

@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `~/.local/share/quick-totp/icon-packs`; nothing is bundled or downloaded. See
   `docs/issuer-icons.md`.
 - GSettings keys `show-issuer-icons` and `issuer-icon-overrides`.
+- **Unlock when the menu opens** option (GSettings key `unlock-on-open`, off
+  by default). When the OTP secrets are locked, opening the panel menu asks for
+  the keyring password right away.
+
+### Changed
+
+- **Lock OTP secrets** and **Unlock OTP secrets...** no longer close the panel
+  menu: the list is cleared or filled in place. When the keyring password
+  prompt closes the menu, the menu reopens with the codes once the secrets are
+  unlocked, so a second click on the panel icon is no longer needed.
 
 ### Fixed
 

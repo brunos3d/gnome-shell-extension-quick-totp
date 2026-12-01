@@ -39,6 +39,15 @@
         clipboard after this time has passed. Authentication codes are not cleared.
       </description>
     </key>
+    <key name="unlock-on-open" type="b">
+      <default>false</default>
+      <summary>Unlock the OTP secrets when the panel menu opens.</summary>
+      <description>
+        When the OTP keyring collection is locked, opening the panel menu asks for
+        the keyring password right away instead of waiting for "Unlock OTP
+        secrets...". The menu reopens with the codes once unlocked.
+      </description>
+    </key>
     <key name="show-issuer-icons" type="b">
       <default>true</default>
       <summary>Show issuer icons next to OTP entries.</summary>
