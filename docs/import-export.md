@@ -22,6 +22,10 @@ Open **Quick TOTP → Settings** and use the **Backup & Restore** group:
 You can also import single/multiple `otpauth://` URIs (and scan QR codes) from
 the existing **Import** / **Add secret** actions.
 
+![Backup & Restore](screenshots/backup-restore.png)
+
+![Importing otpauth:// URIs](screenshots/import-uris.png)
+
 ## Architecture
 
 All parsing and serialization lives in `src/lib/io/`, split by responsibility so no

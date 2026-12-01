@@ -89,6 +89,39 @@ if you run into a problem on any version, please
 - **Secure by design** — secrets are stored in the GNOME Keyring and wiped from
   memory immediately after use (see [Security](#security)).
 
+## Screenshots
+
+Type to filter the list by issuer, account or any other non-secret field:
+
+![Search in the panel menu](docs/screenshots/search.png)
+
+Hide the codes with the eye button next to the search field. Copying still
+uses the real code:
+
+![Codes hidden in the panel menu](docs/screenshots/hidden-codes.png)
+
+The countdown changes color as a code gets close to expiring: green, then
+yellow in the last 10 seconds and red in the last 5, in both the preferences
+window and the panel menu:
+
+![Countdown colors](docs/screenshots/countdown.png)
+
+Lock and unlock right from the panel menu. The menu stays open, and after the
+keyring password it comes back with the codes:
+
+![Unlocking from the panel menu](docs/screenshots/unlock-flow.png)
+
+Each entry has its own actions, and new secrets can be typed in, pasted or
+scanned from a QR code:
+
+![Entry actions](docs/screenshots/entry-menu.png)
+
+![Adding a secret](docs/screenshots/add-secret.png)
+
+Issuer icons, keyring and QR options live further down in the preferences:
+
+![Issuer Icons and Options](docs/screenshots/settings-icons-options.png)
+
 ## Security
 
 The OTP secret is stored in the [GNOME
@@ -155,7 +188,7 @@ URIs (single, multiple, and QR), URI-list files, and Quick TOTP's own JSON.
 Exports include Quick TOTP JSON, an `otpauth://` URI list, GNOME
 Authenticator / andOTP, Aegis, and FreeOTP+.
 
-![settings](assets/settings.png)
+![Backup & Restore](docs/screenshots/backup-restore.png)
 
 Encrypted backups are intentionally not supported (a shell extension has no AES
 available); export an unencrypted variant instead. See the full
