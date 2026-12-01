@@ -1505,6 +1505,23 @@ class OptionsGroup extends Adw.PreferencesGroup {
             title: _('Options'),
         });
 
+        const unlock_row = new Adw.ActionRow({
+            title: _('Unlock when the menu opens'),
+            subtitle: _(
+                'Ask for the keyring password as soon as the panel menu opens, instead of waiting for "Unlock OTP secrets...".',
+            ),
+        });
+        const unlock_switch = new Gtk.Switch({ valign: Gtk.Align.CENTER });
+        settings.bind(
+            'unlock-on-open',
+            unlock_switch,
+            'active',
+            Gio.SettingsBindFlags.DEFAULT,
+        );
+        unlock_row.add_suffix(unlock_switch);
+        unlock_row.activatable_widget = unlock_switch;
+        this.add(unlock_row);
+
         this.#qrencode = new CmdSettingRow({
             settings: settings,
             key: 'qrencode-cmd',
