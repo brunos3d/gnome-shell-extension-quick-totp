@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Issuer icons (#12). Import an icon pack in the Aegis format, such as
+  `aegis-icons.zip`, from **Settings → Issuer Icons**, and every entry in the
+  panel menu and the preferences window shows its issuer's logo. Entries
+  without a match show an initials avatar styled like `AdwAvatar`. Icons are
+  matched by issuer name, and **Choose Icon…** in an entry's menu picks one by
+  hand for that issuer. Packs are stored in
+  `~/.local/share/quick-totp/icon-packs`; nothing is bundled or downloaded. See
+  `docs/issuer-icons.md`.
+- GSettings keys `show-issuer-icons` and `issuer-icon-overrides`.
+
 ### Fixed
 
 - The "Backup & Restore" group in the preferences had no title, and GTK logged

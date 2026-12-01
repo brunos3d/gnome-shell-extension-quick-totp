@@ -5,6 +5,7 @@
  */
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
@@ -19,6 +20,11 @@ import CodeController from '../lib/services/code-controller.js';
 import HOTP from '../lib/otp/hotp.js';
 import * as SecretUtils from '../lib/services/secret-utils.js';
 import TOTP from '../lib/otp/totp.js';
+import { avatarColor, avatarText, initials } from '../lib/icons/icon-pack.js';
+import {
+    clearIconPackCache,
+    loadIssuerIcons,
+} from '../lib/icons/icon-store.js';
 import { logDebug } from '../lib/utils/debug.js';
 
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -36,6 +42,45 @@ function copyToClipboard(text) {
 
 function makeLabel({ issuer, name }) {
     return `${issuer}: ${name}`;
+}
+
+// The leading icon of an OTP row. Without issuer icons (the feature is off or
+// no icon pack is installed) it stays the original copy icon. Otherwise it is
+// the issuer logo, or an initials avatar styled like AdwAvatar so the panel
+// matches the preferences window.
+function makeLeadingIcon(otp, icons) {
+    if (!icons) {
+        return new St.Icon({
+            style_class: 'popup-menu-icon',
+            icon_name: 'edit-copy-symbolic',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+    }
+
+    const file = icons.resolve(otp);
+    if (file) {
+        return new St.Icon({
+            style_class: 'totp-issuer-icon',
+            gicon: new Gio.FileIcon({ file }),
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+    }
+
+    const text = avatarText(otp);
+    const { fg, top, bottom } = avatarColor(text);
+    return new St.Bin({
+        style_class: 'totp-issuer-avatar',
+        style: `background-gradient-start: ${top}; background-gradient-end: ${bottom}; color: ${fg};`,
+        y_align: Clutter.ActorAlign.CENTER,
+        child: new St.Label({
+            style_class: 'totp-issuer-avatar-label',
+            text: initials(text),
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            x_expand: true,
+            y_expand: true,
+        }),
+    });
 }
 
 // Small circular countdown drawn with cairo. The color is taken from the CSS
@@ -116,7 +161,7 @@ const CountdownIndicator = GObject.registerClass(
     },
 );
 
-// A single OTP entry: copy icon, issuer/name title, live code, remaining
+// A single OTP entry: copy or issuer icon, issuer/name title, live code, remaining
 // seconds and a circular countdown. The countdown/refresh logic is shared with
 // the preferences window through CodeController.
 const OTPMenuItem = GObject.registerClass(
@@ -128,7 +173,7 @@ const OTPMenuItem = GObject.registerClass(
         #code = null;
         #masked = false;
 
-        constructor(otp, label, haystack, on_activate) {
+        constructor(otp, label, haystack, icons, on_activate) {
             super();
 
             this.add_style_class_name('totp-otp-item');
@@ -136,13 +181,7 @@ const OTPMenuItem = GObject.registerClass(
             this.otp = otp;
             this.haystack = haystack;
 
-            this.add_child(
-                new St.Icon({
-                    style_class: 'popup-menu-icon',
-                    icon_name: 'edit-copy-symbolic',
-                    y_align: Clutter.ActorAlign.CENTER,
-                }),
-            );
+            this.add_child(makeLeadingIcon(otp, icons));
 
             // The `vertical` property of St widgets was replaced by `orientation`
             // in GNOME 48 and removed in GNOME 51, so neither works alone across
@@ -267,6 +306,7 @@ export default class Indicator extends PanelMenu.Button {
     }
 
     #ext;
+    #settings;
     #lock_item;
     #unlock_item;
     #search_entry;
@@ -284,6 +324,7 @@ export default class Indicator extends PanelMenu.Button {
         super();
 
         this.#ext = ext;
+        this.#settings = ext.getSettings();
 
         this.add_child(
             new St.Icon({
@@ -419,6 +460,8 @@ export default class Indicator extends PanelMenu.Button {
     destroy() {
         this.cancelFocus();
         this.clearOTPItems();
+        this.#settings = null;
+        clearIconPackCache();
         super.destroy();
     }
 
@@ -519,7 +562,13 @@ export default class Indicator extends PanelMenu.Button {
 
     async refreshOTPItems() {
         try {
-            let secrets = await SecretUtils.getOTPItems();
+            // Icon packs are re-read on every open (cheap: parsed manifests are
+            // cached), so packs and overrides changed in the preferences
+            // window show up without reloading the extension.
+            const [secrets, icons] = await Promise.all([
+                SecretUtils.getOTPItems(),
+                loadIssuerIcons(this.#settings),
+            ]);
             this.clearOTPItems();
             secrets.forEach((x) => {
                 let otp = null;
@@ -544,6 +593,7 @@ export default class Indicator extends PanelMenu.Button {
                     otp,
                     label,
                     haystack,
+                    icons,
                     this.copyCode.bind(this),
                 );
                 item.connect('key-press-event', (actor, event) =>

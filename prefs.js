@@ -26,6 +26,17 @@ import MySpinRow from './src/prefs/widgets/my-spin-row.js';
 import * as SecretUtils from './src/lib/services/secret-utils.js';
 import TOTP from './src/lib/otp/totp.js';
 import { BackupRestoreGroup } from './src/prefs/backup-restore.js';
+import {
+    IconPickerDialog,
+    IssuerIconsGroup,
+    makeIssuerAvatar,
+} from './src/prefs/issuer-icons.js';
+import {
+    OVERRIDES_KEY,
+    SHOW_ICONS_KEY,
+    loadIssuerIcons,
+    setOverride,
+} from './src/lib/icons/icon-store.js';
 import { logDebug } from './src/lib/utils/debug.js';
 
 Gio._promisify(
@@ -728,7 +739,8 @@ class SecretRow extends Adw.ActionRow {
     #down_button;
     #up_button;
 
-    constructor(otp, group) {
+    // icons: an IssuerIconResolver, or null when issuer icons are not in use.
+    constructor(otp, group, icons) {
         super({
             title: otp.issuer,
             title_lines: 1,
@@ -737,6 +749,10 @@ class SecretRow extends Adw.ActionRow {
         });
 
         this._otp = otp; // used by storeAllRowsOrders()
+
+        // add_prefix() prepends, so the avatar goes first to end up between
+        // the move buttons and the title.
+        if (icons) this.add_prefix(makeIssuerAvatar(otp, icons));
 
         const box = new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
@@ -764,6 +780,8 @@ class SecretRow extends Adw.ActionRow {
         };
 
         add_item(_('_Edit...'), 'otp.edit-secret');
+
+        if (icons) add_item(_('Choose _Icon...'), 'otp.choose-icon');
 
         add_item(_('_Copy to clipboard'), 'otp.export-secret-clipboard');
 
@@ -940,9 +958,12 @@ class SecretsGroup extends Adw.PreferencesGroup {
     }
 
     #clipboard_clear_source = 0;
+    #icons = null;
     #lock_button;
+    #refresh_generation = 0;
     #rows = [];
     #settings;
+    #settings_handlers = [];
 
     constructor(application_id, settings) {
         super({
@@ -971,6 +992,11 @@ class SecretsGroup extends Adw.PreferencesGroup {
                 activate: (action, args) => this.editSecret(variant2OTP(args)),
             },
             {
+                name: 'choose-icon',
+                parameter_type: 'a{sv}',
+                activate: (action, args) => this.chooseIcon(variant2OTP(args)),
+            },
+            {
                 name: 'export-secret-clipboard',
                 parameter_type: 'a{sv}',
                 activate: (action, args) =>
@@ -994,6 +1020,13 @@ class SecretsGroup extends Adw.PreferencesGroup {
         listbox?.set_sort_func(this.rowSortFunc.bind(this));
 
         this.#settings = settings;
+        // Redraw the avatars when icons are turned on/off or an icon is
+        // picked for an issuer.
+        for (const key of [SHOW_ICONS_KEY, OVERRIDES_KEY]) {
+            this.#settings_handlers.push(
+                settings.connect(`changed::${key}`, () => this.refreshRows()),
+            );
+        }
 
         const box = new Gtk.Box({
             orientation: Gtk.Orientation.HORIZONTAL,
@@ -1029,7 +1062,10 @@ class SecretsGroup extends Adw.PreferencesGroup {
         this.cancelClipboardClear();
         this.clearRows();
         this.#lock_button = null;
+        this.#settings_handlers.forEach((id) => this.#settings.disconnect(id));
+        this.#settings_handlers = [];
         this.#settings = null;
+        this.#icons = null;
     }
 
     clearRows() {
@@ -1041,16 +1077,26 @@ class SecretsGroup extends Adw.PreferencesGroup {
     }
 
     async refreshRows() {
-        this.clearRows();
+        // Refreshes can overlap (button, settings change, import). Only the
+        // latest one gets to fill the list.
+        const generation = ++this.#refresh_generation;
         try {
-            let locked = await SecretUtils.isOTPCollectionLocked();
+            const locked = await SecretUtils.isOTPCollectionLocked();
+            const [items, icons] = locked
+                ? [[], null]
+                : await Promise.all([
+                      SecretUtils.getOTPItems(),
+                      loadIssuerIcons(this.#settings),
+                  ]);
+            if (generation !== this.#refresh_generation) return;
+            this.clearRows();
+            this.#icons = icons;
             if (locked) return;
-            const items = await SecretUtils.getOTPItems();
             this.#lock_button.updateState();
             items.forEach((item) => {
                 const attr = item.get_attributes();
                 const otp = dict2OTP(attr);
-                const row = new SecretRow(otp, this);
+                const row = new SecretRow(otp, this, icons);
                 this.#rows.push(row);
                 this.add(row);
             });
@@ -1287,6 +1333,24 @@ class SecretsGroup extends Adw.PreferencesGroup {
             await SecretUtils.updateOTPItem(otp, new_otp);
             otp.wipe_secret();
             await this.refreshRows();
+        } catch (e) {
+            reportError(this.root, e);
+        }
+    }
+
+    async chooseIcon(otp) {
+        try {
+            const icons = this.#icons;
+            if (!icons) return;
+            const dialog = new IconPickerDialog({
+                otp,
+                packs: icons.packs,
+                mode: icons.modeFor(otp),
+            });
+            const result = await dialog.choose(this.root);
+            if (!result) return;
+            // Saving the override fires changed::, which refreshes the rows.
+            setOverride(this.#settings, otp, result.ref);
         } catch (e) {
             reportError(this.root, e);
         }
@@ -1546,6 +1610,7 @@ class TOTPPreferencesPage extends Adw.PreferencesPage {
     }
 
     #backup_group;
+    #icons_group;
     #options_group;
     #provider;
     #resource;
@@ -1585,6 +1650,11 @@ class TOTPPreferencesPage extends Adw.PreferencesPage {
         );
         this.add(this.#backup_group);
 
+        this.#icons_group = new IssuerIconsGroup(this.#settings, () =>
+            this.#secrets_group?.refreshRows(),
+        );
+        this.add(this.#icons_group);
+
         this.#options_group = new OptionsGroup(this.#settings, () =>
             this.#secrets_group?.removeAllSecrets(),
         );
@@ -1603,6 +1673,11 @@ class TOTPPreferencesPage extends Adw.PreferencesPage {
         if (this.#backup_group) {
             this.remove(this.#backup_group);
             this.#backup_group = null;
+        }
+
+        if (this.#icons_group) {
+            this.remove(this.#icons_group);
+            this.#icons_group = null;
         }
 
         if (this.#secrets_group) {

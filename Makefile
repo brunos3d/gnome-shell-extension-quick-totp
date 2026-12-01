@@ -23,6 +23,10 @@ PO_FILES := $(wildcard po/*.po)
 # preferences process, and src/lib/ is toolkit-agnostic code shared by both.
 SOURCES := extension.js prefs.js
 SRC_SOURCES := \
+	src/lib/icons/icon-pack.js \
+	src/lib/icons/icon-store.js \
+	src/lib/icons/pack-archive.js \
+	src/lib/icons/zip.js \
 	src/lib/otp/hotp.js \
 	src/lib/otp/otp.js \
 	src/lib/otp/totp.js \
@@ -31,6 +35,8 @@ SRC_SOURCES := \
 	src/lib/utils/base32.js \
 	src/lib/utils/debug.js \
 	src/prefs/backup-restore.js \
+	src/prefs/icon-pack-install.js \
+	src/prefs/issuer-icons.js \
 	src/prefs/widgets/my-alert-dialog.js \
 	src/prefs/widgets/my-entry-row.js \
 	src/prefs/widgets/my-spin-row.js \
