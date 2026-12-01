@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The "Backup & Restore" group in the preferences had no title, and GTK logged
+  `Failed to set text 'Backup & Restore' from markup`. The title is now
+  escaped before being set as markup.
+
 ## [1.1.4] - 2026-12-01
 
 ### Fixed

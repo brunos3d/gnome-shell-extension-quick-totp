@@ -42,7 +42,9 @@ export const BackupRestoreGroup = GObject.registerClass(
         // its account list. onImportUris() opens the "paste otpauth:// URIs" dialog.
         constructor(onChanged, onImportUris) {
             super({
-                title: _('Backup & Restore'),
+                // Group titles are parsed as Pango markup, so the "&" (and any
+                // markup character in a translation) must be escaped.
+                title: GLib.markup_escape_text(_('Backup & Restore'), -1),
                 description: _(
                     'Import and export your OTP accounts in many formats.',
                 ),
