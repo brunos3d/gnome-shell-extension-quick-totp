@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Locking, unlocking and checking the lock state of the OTP keyring failed
+  with `No such secret item at path: /org/freedesktop/secrets/collection/login/N`
+  when any collection in the keyring had a broken item, even one unrelated to
+  this extension. The OTP collection is now read without loading the items of
+  every collection (#10).
+- `lockOTPCollection()` and `unlockOTPCollection()` always reported failure
+  because they compared the `[count, objects]` result array with zero.
+
 ## [1.1.3]
 
 ### Fixed
