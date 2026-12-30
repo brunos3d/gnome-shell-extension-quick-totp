@@ -218,9 +218,17 @@ for the matching rules and how to build a pack.
 
 ## Scanning QR codes
 
-It's possible to scan QR codes from a camera and from the clipboard, if you have
-the [ZBar](https://zbar.sourceforge.net/) package installed. In some distros
-(like Debian and Ubuntu) the package is named `zbar-tools`.
+It's possible to scan QR codes from a camera, from the clipboard and from the
+screen, if you have the [ZBar](https://zbar.sourceforge.net/) package installed.
+In some distros (like Debian and Ubuntu) the package is named `zbar-tools`.
+If no QR reader is set yet, reading a QR code offers to use ZBar's `zbarimg`.
+
+To scan from the screen, click **Scan QR code from the screen** when adding a
+secret, then drag over the QR code, or press `Enter` to scan the whole screen
+(`Esc` cancels). The screenshot is taken through the XDG Desktop Portal and only
+kept in memory: the file the portal writes (on GNOME 46,
+`~/Pictures/Screenshot.png`) is deleted right away, and the clipboard is left
+alone.
 
 ## Exporting QR code
 

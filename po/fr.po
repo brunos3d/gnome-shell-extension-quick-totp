@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: TOTP\n"
 "Report-Msgid-Bugs-To: https://github.com/brunos3d/gnome-shell-extension-"
 "quick-totp\n"
-"POT-Creation-Date: 2026-12-01 01:08-0300\n"
+"POT-Creation-Date: 2026-12-30 23:19+0300\n"
 "PO-Revision-Date: 2025-12-25 09:37-0300\n"
 "Last-Translator: Daniel K. O.\n"
 "Language-Team: \n"
@@ -18,81 +18,117 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.5\n"
 
-#: prefs.js:72
+#: prefs.js:73
 msgid "No command configured. Set one in the Options section."
 msgstr ""
 
-#: prefs.js:75
+#: prefs.js:76
 #, fuzzy
 msgid "Failed to parse option:"
 msgstr "Échec de l'analyse de l'option \"qrscan-cmd\"."
 
-#: prefs.js:111 src/shell/indicator.js:288
+#: prefs.js:93
+msgid ""
+"No QR reader is set. Install ZBar (\"zbar-tools\" on Debian and Ubuntu), or "
+"set a command in the Options section."
+msgstr ""
+
+#: prefs.js:98
+msgid "Use ZBar to read QR codes?"
+msgstr ""
+
+#: prefs.js:100
+msgid ""
+"No QR reader is set. Quick TOTP can use the installed \"zbarimg\" command; "
+"you can change it later in the Options section."
+msgstr ""
+
+#: prefs.js:105 prefs.js:540 prefs.js:971 prefs.js:1280 prefs.js:1513
+msgid "_Cancel"
+msgstr "A_nnuler"
+
+#: prefs.js:105
+msgid "_Use ZBar"
+msgstr ""
+
+#: prefs.js:159 src/shell/indicator.js:288
 msgid "Error"
 msgstr "Erreur"
 
-#: prefs.js:212
+#: prefs.js:260
 msgid "Scan QR code."
 msgstr "Scannez le code QR."
 
-#: prefs.js:249
+#: prefs.js:297
 msgid "Paste either the \"otpauth://\" URI, or the QR code image."
 msgstr "Collez soit l'URI \"otpauth://\" ou l'image du code QR."
 
-#: prefs.js:357
+#: prefs.js:344 src/prefs/screen-capture.js:124
+msgid "Scan QR code from the screen"
+msgstr ""
+
+#: prefs.js:372
+msgid "No QR code found in the selected area."
+msgstr ""
+
+#: prefs.js:375
+msgid "More than one QR code found. Select only one."
+msgstr ""
+
+#: prefs.js:451
 msgid "Type"
 msgstr "Type"
 
-#: prefs.js:358
+#: prefs.js:452
 msgid "Select between time-based or counter-based OTP."
 msgstr "Choisissez entre un OTP basé sur le temps ou sur un compteur."
 
-#: prefs.js:365
+#: prefs.js:459
 msgid "Issuer"
 msgstr "Émetteur"
 
-#: prefs.js:368
+#: prefs.js:462
 msgid ""
 "The name of the organization (Google, Facebook, etc) that issued the OTP."
 msgstr "Le nom de l'organisation (Google, Facebook, etc.) qui a délivré l'OTP."
 
-#: prefs.js:375
+#: prefs.js:469
 msgid "Name"
 msgstr "Nom"
 
-#: prefs.js:382
+#: prefs.js:476
 msgid "Secret"
 msgstr "Secrète"
 
-#: prefs.js:384
+#: prefs.js:478
 msgid "The shared secret key."
 msgstr "La clé secrète partagée."
 
-#: prefs.js:389
+#: prefs.js:483
 msgid "How the secret key is encoded."
 msgstr "Comment la clé secrète est codée."
 
-#: prefs.js:396
+#: prefs.js:490
 msgid "Digits"
 msgstr "Chiffres"
 
-#: prefs.js:400
+#: prefs.js:494
 msgid "How many digits in the code."
 msgstr "Combien de chiffres dans le code."
 
-#: prefs.js:406
+#: prefs.js:500
 msgid "Period"
 msgstr "Période"
 
-#: prefs.js:408
+#: prefs.js:502
 msgid "Time between code updates, in seconds."
 msgstr "Temps entre les mises à jour du code, en secondes."
 
-#: prefs.js:418
+#: prefs.js:512
 msgid "Counter"
 msgstr "Compteur"
 
-#: prefs.js:420
+#: prefs.js:514
 msgid ""
 "This counter must be synchronized with the server, and it increments every "
 "time a code is generated."
@@ -100,50 +136,46 @@ msgstr ""
 "Ce compteur doit être synchronisé avec le serveur et il s'incrémente à "
 "chaque génération de code."
 
-#: prefs.js:437
+#: prefs.js:531
 msgid "Algorithm"
 msgstr "Algorithme"
 
-#: prefs.js:441
+#: prefs.js:535
 msgid "The hash algorithm used to generate codes."
 msgstr "L'algorithme de hachage utilisé pour générer des codes."
 
-#: prefs.js:446 prefs.js:877 prefs.js:1186 prefs.js:1419
-msgid "_Cancel"
-msgstr "A_nnuler"
-
-#: prefs.js:448
+#: prefs.js:542
 msgid "_OK"
 msgstr "_Valider"
 
-#: prefs.js:560
+#: prefs.js:654
 msgid "Copy code to clipboard."
 msgstr "Copiez le code dans le presse-papiers."
 
-#: prefs.js:579 prefs.js:622
+#: prefs.js:673 prefs.js:716
 msgid "Unlock"
 msgstr "Déverrouiller"
 
-#: prefs.js:640 src/shell/indicator.js:40
+#: prefs.js:734 src/shell/indicator.js:40
 msgid "OTP code copied to clipboard."
 msgstr "Code OTP copié dans le presse-papiers."
 
-#: prefs.js:659
+#: prefs.js:753
 msgid "QR code"
 msgstr "QR Code"
 
-#: prefs.js:680 src/prefs/widgets/my-alert-dialog.js:51
+#: prefs.js:774 src/prefs/widgets/my-alert-dialog.js:51
 msgid "_Close"
 msgstr "_Fermer"
 
-#: prefs.js:703
+#: prefs.js:797
 msgid ""
 "Move this secret up; hold down the SHIFT key to move to the top of the list."
 msgstr ""
 "Déplacez ce secret vers le haut ; maintenez la touche MAJ enfoncée pour "
 "passer en haut de la liste."
 
-#: prefs.js:706
+#: prefs.js:800
 msgid ""
 "Move this secret down; hold down the SHIFT key to move to the bottom of the "
 "list."
@@ -151,155 +183,155 @@ msgstr ""
 "Déplacez ce secret vers le bas ; maintenez la touche MAJ enfoncée pour "
 "passer au bas de la liste."
 
-#: prefs.js:782
+#: prefs.js:876
 msgid "_Edit..."
 msgstr "_Modifier..."
 
-#: prefs.js:784
+#: prefs.js:878
 msgid "Choose _Icon..."
 msgstr ""
 
-#: prefs.js:786
+#: prefs.js:880
 msgid "_Copy to clipboard"
 msgstr "_Copier dans le presse-papier"
 
-#: prefs.js:788
+#: prefs.js:882
 msgid "Export to _QR code..."
 msgstr "Exporter vers le code _QR..."
 
-#: prefs.js:790
+#: prefs.js:884
 msgid "_Remove"
 msgstr "_Retirer"
 
-#: prefs.js:825
+#: prefs.js:919
 msgid "Importing \"otpauth://\" URIs"
 msgstr "Importation des URI \"otpauth://\""
 
-#: prefs.js:855
+#: prefs.js:949
 msgid "Paste all \"otpauth://\" URIs you want to import, one per line."
 msgstr ""
 "Collez tous les URI \"otpauth://\" que vous souhaitez importer, un par ligne."
 
-#: prefs.js:880
+#: prefs.js:974
 msgid "_Import"
 msgstr "_Importer"
 
-#: prefs.js:933 src/shell/indicator.js:412
+#: prefs.js:1027 src/shell/indicator.js:412
 msgid "Unlock OTP secrets..."
 msgstr "Déverrouillez les secrets d'OTP..."
 
-#: prefs.js:936 src/shell/indicator.js:405
+#: prefs.js:1030 src/shell/indicator.js:405
 msgid "Lock OTP secrets"
 msgstr "Verrouiller les secrets OTP"
 
-#: prefs.js:970
+#: prefs.js:1064
 msgid "Secrets"
 msgstr "Secrets"
 
-#: prefs.js:971
+#: prefs.js:1065
 msgid "A list of all OTP secrets from the keyring."
 msgstr "Une liste de tous les secrets OTP du porte-clés."
 
-#: prefs.js:1043
+#: prefs.js:1137
 msgid "Add secret..."
 msgstr "Ajouter un secret..."
 
-#: prefs.js:1052
+#: prefs.js:1146
 msgid "Refresh secrets."
 msgstr "Actualisez les secrets."
 
-#: prefs.js:1112
+#: prefs.js:1206
 msgid "Creating new OTP secret"
 msgstr "Création d'un nouveau secret OTP"
 
-#: prefs.js:1123
+#: prefs.js:1217
 msgid "Created new secret."
 msgstr "Création d'un nouveau secret."
 
-#: prefs.js:1153
+#: prefs.js:1247
 msgid "Imported secrets:"
 msgstr "Secrets importés :"
 
-#: prefs.js:1169
+#: prefs.js:1263
 #, fuzzy
 msgid "There are no secrets to remove."
 msgstr "La clé secrète partagée."
 
-#: prefs.js:1178
+#: prefs.js:1272
 #, fuzzy
 msgid "Remove all OTP secrets?"
 msgstr "Verrouiller les secrets OTP"
 
-#: prefs.js:1180
+#: prefs.js:1274
 msgid "This permanently deletes all"
 msgstr ""
 
-#: prefs.js:1182
+#: prefs.js:1276
 #, fuzzy
 msgid "OTP secrets from the keyring. This cannot be undone."
 msgstr "Une liste de tous les secrets OTP du porte-clés."
 
-#: prefs.js:1186
+#: prefs.js:1280
 #, fuzzy
 msgid "_Delete All"
 msgstr "_Supprimer"
 
-#: prefs.js:1206
+#: prefs.js:1300
 #, fuzzy
 msgid "Removed secrets:"
 msgstr "Secrets importés :"
 
-#: prefs.js:1325
+#: prefs.js:1419
 msgid "Editing OTP secret"
 msgstr "Modification du secret OTP"
 
-#: prefs.js:1365
+#: prefs.js:1459
 msgid "Copied secret URI to clipboard."
 msgstr "URI secret copié dans le presse-papiers."
 
-#: prefs.js:1419
+#: prefs.js:1513
 msgid "_Delete"
 msgstr "_Supprimer"
 
-#: prefs.js:1422
+#: prefs.js:1516
 msgid "Deleting OTP secret"
 msgstr "Suppression du secret OTP"
 
-#: prefs.js:1423
+#: prefs.js:1517
 msgid "Deleting secret:"
 msgstr "Suppression du secret :"
 
-#: prefs.js:1435
+#: prefs.js:1529
 msgid "Failed to remove secret. Is it locked?"
 msgstr "Échec de la suppression du secret. Est-ce verrouillé ?"
 
-#: prefs.js:1439
+#: prefs.js:1533
 msgid "Deleted secret:"
 msgstr "Secret supprimé :"
 
-#: prefs.js:1478
+#: prefs.js:1572
 msgid "Clear the command."
 msgstr ""
 
-#: prefs.js:1505
+#: prefs.js:1599
 msgid "Options"
 msgstr "Options"
 
-#: prefs.js:1509
+#: prefs.js:1603
 msgid "Unlock when the menu opens"
 msgstr ""
 
-#: prefs.js:1511
+#: prefs.js:1605
 msgid ""
 "Ask for the keyring password as soon as the panel menu opens, instead of "
 "waiting for \"Unlock OTP secrets...\"."
 msgstr ""
 
-#: prefs.js:1528
+#: prefs.js:1622
 msgid "QR generator"
 msgstr "Générateur de QR"
 
-#: prefs.js:1531
+#: prefs.js:1625
 msgid ""
 "This command must read text from standard input, and write an image to the "
 "standard output."
@@ -307,15 +339,15 @@ msgstr ""
 "Cette commande doit lire le texte de l'entrée standard et écrire une image "
 "sur la sortie standard."
 
-#: prefs.js:1534 prefs.js:1548 prefs.js:1562
+#: prefs.js:1628 prefs.js:1642 prefs.js:1656
 msgid "Example:"
 msgstr ""
 
-#: prefs.js:1542
+#: prefs.js:1636
 msgid "QR reader"
 msgstr "Lecteur QR"
 
-#: prefs.js:1545
+#: prefs.js:1639
 msgid ""
 "This command must read an image from the standard input, and print the "
 "decoded URI to the standard output."
@@ -323,11 +355,11 @@ msgstr ""
 "Cette commande doit lire une image à partir de l'entrée standard et imprimer "
 "l'URI décodé sur la sortie standard."
 
-#: prefs.js:1556
+#: prefs.js:1650
 msgid "QR scanner"
 msgstr "Scanner QR"
 
-#: prefs.js:1559
+#: prefs.js:1653
 msgid ""
 "This command must capture an image from a camera, and print the decoded URI "
 "to the standard output."
@@ -335,17 +367,17 @@ msgstr ""
 "Cette commande doit capturer une image d'une caméra et imprimer l'URI décodé "
 "sur la sortie standard."
 
-#: prefs.js:1568
+#: prefs.js:1662
 msgid "Clipboard clear delay"
 msgstr "Délai d'effacement du presse-papiers"
 
-#: prefs.js:1570
+#: prefs.js:1664
 msgid "Sensitive data is cleared from the clipboard after this many seconds."
 msgstr ""
 "Les données sensibles sont effacées du presse-papiers après ce nombre de "
 "secondes."
 
-#: prefs.js:1573
+#: prefs.js:1667
 msgid ""
 "When exporting sensitive data (\"otpauth://\" URIs) they will be cleared "
 "from the clipboard after this time has passed. Authentication codes are not "
@@ -355,17 +387,17 @@ msgstr ""
 "seront effacées du presse-papiers une fois ce délai écoulé. Les codes "
 "d'authentification ne sont pas effacés."
 
-#: prefs.js:1597
+#: prefs.js:1691
 #, fuzzy
 msgid "Remove all secrets"
 msgstr "Actualisez les secrets."
 
-#: prefs.js:1599
+#: prefs.js:1693
 #, fuzzy
 msgid "Permanently delete every OTP secret from the keyring."
 msgstr "Une liste de tous les secrets OTP du porte-clés."
 
-#: prefs.js:1603
+#: prefs.js:1697
 #, fuzzy
 msgid "Remove All"
 msgstr "_Retirer"
@@ -499,149 +531,149 @@ msgstr "Caractère base32 invalide à la position :"
 msgid "Invalid padding."
 msgstr "Remplissage invalide."
 
-#: src/prefs/backup-restore.js:45
+#: src/prefs/backup-restore.js:47
 msgid "Backup & Restore"
 msgstr ""
 
-#: src/prefs/backup-restore.js:47
+#: src/prefs/backup-restore.js:49
 msgid "Import and export your OTP accounts in many formats."
 msgstr ""
 
-#: src/prefs/backup-restore.js:59
+#: src/prefs/backup-restore.js:61
 msgid "Restore / Import"
 msgstr ""
 
-#: src/prefs/backup-restore.js:60
+#: src/prefs/backup-restore.js:62
 msgid "Add accounts from another app or a backup file"
 msgstr ""
 
-#: src/prefs/backup-restore.js:66
+#: src/prefs/backup-restore.js:68
 #, fuzzy
 msgid "Import otpauth:// URIs…"
 msgstr "Importation des URI \"otpauth://\""
 
-#: src/prefs/backup-restore.js:68
+#: src/prefs/backup-restore.js:70
 #, fuzzy
 msgid "Paste one or more otpauth:// URIs, or scan a QR code"
 msgstr "Collez soit l'URI \"otpauth://\" ou l'image du code QR."
 
-#: src/prefs/backup-restore.js:82
+#: src/prefs/backup-restore.js:84
 msgid "Import from a file…"
 msgstr ""
 
-#: src/prefs/backup-restore.js:85
+#: src/prefs/backup-restore.js:87
 msgid ""
 "Aegis, andOTP, FreeOTP+, Bitwarden, GNOME Authenticator, Raivo OTP, Google "
 "Authenticator, Quick TOTP JSON, or a plain URI list."
 msgstr ""
 
-#: src/prefs/backup-restore.js:103
+#: src/prefs/backup-restore.js:105
 msgid "Backup / Export"
 msgstr ""
 
-#: src/prefs/backup-restore.js:104
+#: src/prefs/backup-restore.js:106
 msgid "Save your accounts to a file (unencrypted)"
 msgstr ""
 
-#: src/prefs/backup-restore.js:132
+#: src/prefs/backup-restore.js:134
 msgid "Import OTP accounts"
 msgstr ""
 
-#: src/prefs/backup-restore.js:152
+#: src/prefs/backup-restore.js:154
 msgid "Could not recognize this file as a supported OTP backup."
 msgstr ""
 
-#: src/prefs/backup-restore.js:161
+#: src/prefs/backup-restore.js:163
 msgid "No valid accounts were found in this file."
 msgstr ""
 
-#: src/prefs/backup-restore.js:174
+#: src/prefs/backup-restore.js:176
 #, fuzzy
 msgid "Imported accounts:"
 msgstr "Secrets importés :"
 
-#: src/prefs/backup-restore.js:176
+#: src/prefs/backup-restore.js:178
 msgid "skipped (already present):"
 msgstr ""
 
-#: src/prefs/backup-restore.js:178
+#: src/prefs/backup-restore.js:180
 msgid "failed:"
 msgstr ""
 
-#: src/prefs/backup-restore.js:182 src/prefs/issuer-icons.js:234
+#: src/prefs/backup-restore.js:184 src/prefs/issuer-icons.js:234
 msgid "Import failed:"
 msgstr ""
 
-#: src/prefs/backup-restore.js:189
+#: src/prefs/backup-restore.js:191
 msgid "Format:"
 msgstr ""
 
-#: src/prefs/backup-restore.js:190
+#: src/prefs/backup-restore.js:192
 msgid "Accounts to import:"
 msgstr ""
 
-#: src/prefs/backup-restore.js:194
+#: src/prefs/backup-restore.js:196
 msgid "Duplicates in file (merged):"
 msgstr ""
 
-#: src/prefs/backup-restore.js:198
+#: src/prefs/backup-restore.js:200
 msgid "Invalid entries (skipped):"
 msgstr ""
 
-#: src/prefs/backup-restore.js:202
+#: src/prefs/backup-restore.js:204
 msgid "Import OTP accounts?"
 msgstr ""
 
-#: src/prefs/backup-restore.js:207 src/prefs/backup-restore.js:288
+#: src/prefs/backup-restore.js:209 src/prefs/backup-restore.js:290
 #, fuzzy
 msgid "Cancel"
 msgstr "A_nnuler"
 
-#: src/prefs/backup-restore.js:208
+#: src/prefs/backup-restore.js:210
 #, fuzzy
 msgid "Import"
 msgstr "_Importer"
 
-#: src/prefs/backup-restore.js:223
+#: src/prefs/backup-restore.js:225
 msgid "OTP backups (JSON, text, URIs)"
 msgstr ""
 
-#: src/prefs/backup-restore.js:231
+#: src/prefs/backup-restore.js:233
 msgid "All files"
 msgstr ""
 
-#: src/prefs/backup-restore.js:244
+#: src/prefs/backup-restore.js:246
 msgid "There are no accounts to export."
 msgstr ""
 
-#: src/prefs/backup-restore.js:254
+#: src/prefs/backup-restore.js:256
 msgid "Export OTP accounts"
 msgstr ""
 
-#: src/prefs/backup-restore.js:269
+#: src/prefs/backup-restore.js:271
 #, fuzzy
 msgid "Exported accounts:"
 msgstr "Secrets importés :"
 
-#: src/prefs/backup-restore.js:272
+#: src/prefs/backup-restore.js:274
 msgid "Export failed:"
 msgstr ""
 
-#: src/prefs/backup-restore.js:279
+#: src/prefs/backup-restore.js:281
 msgid "Export as unencrypted file?"
 msgstr ""
 
-#: src/prefs/backup-restore.js:281
+#: src/prefs/backup-restore.js:283
 msgid "account(s)"
 msgstr ""
 
-#: src/prefs/backup-restore.js:283
+#: src/prefs/backup-restore.js:285
 msgid ""
 "The exported file will contain your OTP secrets in clear text. Store it "
 "somewhere safe and delete it when you no longer need it."
 msgstr ""
 
-#: src/prefs/backup-restore.js:289
+#: src/prefs/backup-restore.js:291
 #, fuzzy
 msgid "Export"
 msgstr "_Importer"
@@ -770,6 +802,16 @@ msgstr ""
 
 #: src/prefs/issuer-icons.js:362
 msgid "Pick the icon from the issuer name, as for new entries."
+msgstr ""
+
+#: src/prefs/screen-capture.js:55 src/prefs/screen-capture.js:81
+msgid "Could not take a screenshot."
+msgstr ""
+
+#: src/prefs/screen-capture.js:152
+msgid ""
+"Drag over the QR code, or press Enter to scan the whole screen. Press Esc to "
+"cancel."
 msgstr ""
 
 #: src/shell/indicator.js:296

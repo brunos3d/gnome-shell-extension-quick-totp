@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Scan QR code from the screen** button in the secret dialog, next to the
+  paste and camera buttons. It takes a screenshot through the XDG Desktop
+  Portal, lets you drag over the QR code, and reads it with the configured QR
+  reader. The screenshot never reaches the clipboard, and the file the portal
+  writes is deleted right away.
+
+### Changed
+
+- Reading a QR code from the clipboard or the screen with no QR reader set no
+  longer just shows an error: when ZBar is installed, it asks whether to
+  use `zbarimg`, and otherwise explains how to install it.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added

@@ -38,6 +38,7 @@ import {
     setOverride,
 } from './src/lib/icons/icon-store.js';
 import { logDebug } from './src/lib/utils/debug.js';
+import { selectScreenRegion } from './src/prefs/screen-capture.js';
 
 Gio._promisify(
     Gio.Subprocess.prototype,
@@ -74,6 +75,53 @@ function parseCommand(settings, key) {
     const [parsed, args] = GLib.shell_parse_argv(cmd);
     if (!parsed) throw new Error(_('Failed to parse option:') + ` "${key}"`);
     return args;
+}
+
+const ZBARIMG_CMD = 'zbarimg --raw --quiet --nodbus -';
+
+/*
+ * The QR reader has no default command, so that nothing runs without the
+ * user's consent. When none is set but ZBar is installed, offer to use it
+ * instead of sending the user to the Options section.
+ * Returns the command arguments, or null if the user declined.
+ */
+async function getQRReaderCommand(settings, root) {
+    if (!settings.get_string('qrimage-cmd')) {
+        if (!GLib.find_program_in_path('zbarimg'))
+            throw new Error(
+                _(
+                    'No QR reader is set. Install ZBar ("zbar-tools" on Debian and Ubuntu), or set a command in the Options section.',
+                ),
+            );
+
+        const dialog = new AlertDialog({
+            message: _('Use ZBar to read QR codes?'),
+            detail: _(
+                'No QR reader is set. Quick TOTP can use the installed "zbarimg" command; you can change it later in the Options section.',
+            ),
+            modal: true,
+            default_button: 1,
+            cancel_button: 0,
+            buttons: [_('_Cancel'), _('_Use ZBar')],
+        });
+        if ((await dialog.choose(root, null)) !== 1) return null;
+
+        settings.set_string('qrimage-cmd', ZBARIMG_CMD);
+    }
+    return parseCommand(settings, 'qrimage-cmd');
+}
+
+// Feed PNG bytes to the QR reader command and return its output.
+async function readQRImage(args, img_bytes) {
+    const proc = Gio.Subprocess.new(
+        args,
+        Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE,
+    );
+
+    const [stdout] = await proc.communicate_async(img_bytes, null);
+    if (!stdout) return '';
+
+    return new TextDecoder().decode(stdout.get_data());
 }
 
 /*
@@ -266,21 +314,12 @@ class PasteButton extends Gtk.Button {
                 const texture = await clipboard.read_texture_async(null);
                 if (!texture) return;
 
-                const img_bytes = texture.save_to_png_bytes();
-
-                const args = parseCommand(this.#settings, 'qrimage-cmd');
-
-                const proc = Gio.Subprocess.new(
-                    args,
-                    Gio.SubprocessFlags.STDIN_PIPE |
-                        Gio.SubprocessFlags.STDOUT_PIPE,
+                const args = await getQRReaderCommand(
+                    this.#settings,
+                    this.root,
                 );
-
-                const [stdout] = await proc.communicate_async(img_bytes, null);
-                if (!stdout) return;
-
-                const td = new TextDecoder();
-                text = td.decode(stdout.get_data());
+                if (!args) return;
+                text = await readQRImage(args, texture.save_to_png_bytes());
             }
 
             if (text)
@@ -290,6 +329,60 @@ class PasteButton extends Gtk.Button {
                 );
         } catch (e) {
             reportError(this.root, e);
+        }
+    }
+}
+
+class ScanScreenButton extends Gtk.Button {
+    static {
+        GObject.registerClass(this);
+    }
+
+    #settings;
+
+    constructor(settings) {
+        const label = _('Scan QR code from the screen');
+        super({
+            icon_name: 'qr-code-scan-symbolic',
+            tooltip_text: label,
+            valign: Gtk.Align.CENTER,
+        });
+        this.update_property([Gtk.AccessibleProperty.LABEL], [label]);
+
+        this.#settings = settings;
+    }
+
+    async on_clicked() {
+        this.sensitive = false;
+        try {
+            // Fail early, before the screen is captured.
+            const args = await getQRReaderCommand(this.#settings, this.root);
+            if (!args) return;
+
+            const dialog = this.root;
+            const windows = [dialog.transient_for, dialog].filter(Boolean);
+            const img_bytes = await selectScreenRegion(windows);
+            if (!img_bytes) return;
+
+            const lines = (await readQRImage(args, img_bytes))
+                .split('\n')
+                .map((s) => s.trim())
+                .filter(Boolean);
+            if (lines.length === 0)
+                throw new Error(_('No QR code found in the selected area.'));
+            if (lines.length > 1)
+                throw new Error(
+                    _('More than one QR code found. Select only one.'),
+                );
+
+            this.activate_action(
+                'import.uri',
+                GLib.Variant.new_string(lines[0]),
+            );
+        } catch (e) {
+            reportError(this.root, e);
+        } finally {
+            this.sensitive = true;
         }
     }
 }
@@ -341,6 +434,7 @@ class SecretDialog extends Gtk.Dialog {
         });
         group.set_header_suffix(box);
 
+        box.append(new ScanScreenButton(settings));
         box.append(new PasteButton(settings));
         box.append(new ScanQRButton(settings));
 

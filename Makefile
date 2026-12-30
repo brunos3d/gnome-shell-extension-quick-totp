@@ -37,6 +37,7 @@ SRC_SOURCES := \
 	src/prefs/backup-restore.js \
 	src/prefs/icon-pack-install.js \
 	src/prefs/issuer-icons.js \
+	src/prefs/screen-capture.js \
 	src/prefs/widgets/my-alert-dialog.js \
 	src/prefs/widgets/my-entry-row.js \
 	src/prefs/widgets/my-spin-row.js \

@@ -30,3 +30,11 @@ box.import-uris-vbox {
 .command-entry text {
     font-family: monospace;
 }
+
+window.qr-region-selector {
+    background-color: black;
+}
+
+label.qr-region-hint {
+    padding: 6px 12px;
+}
